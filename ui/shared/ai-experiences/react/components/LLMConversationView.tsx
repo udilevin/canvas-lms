@@ -165,10 +165,23 @@ const LLMConversationView: React.FC<LLMConversationViewProps> = ({
     if (!inputValue.trim() || isLoading || !conversationId) return
 
     const newUserMessage = inputValue
+    const promptMessageId = crypto.randomUUID()
     const userMessage: LLMConversationMessage = {
       role: 'User',
       text: newUserMessage,
       timestamp: new Date(),
+    }
+
+    // Track user prompt
+    if (window.pendo?.trackAgent) {
+      window.pendo.trackAgent('prompt', {
+        agentId: '',
+        conversationId,
+        messageId: promptMessageId,
+        content: newUserMessage,
+        suggestedPrompt: false,
+        fileUploaded: false,
+      })
     }
 
     // Optimistically add user message to UI
@@ -190,6 +203,17 @@ const LLMConversationView: React.FC<LLMConversationViewProps> = ({
         setMessages(json.messages)
         setProgress(json.progress || null)
         setError(null)
+
+        // Track agent response
+        const lastMessage = json.messages[json.messages.length - 1]
+        if (lastMessage?.role === 'Assistant' && window.pendo?.trackAgent) {
+          window.pendo.trackAgent('agent_response', {
+            agentId: '',
+            conversationId,
+            messageId: `agent_response_${Date.now()}`,
+            content: lastMessage.text,
+          })
+        }
       }
     } catch (error) {
       setError(I18n.t('Failed to send message. Please try again.'))
