@@ -190,6 +190,21 @@ export const createLti1p3RegistrationWizardState = ({
       )
 
       if (isSuccessful(result)) {
+        // Track LTI tool installation
+        if (window.pendo && typeof window.pendo.track === 'function') {
+          const placements = config.placements?.map(p => p.placement).join(',') || ''
+
+          window.pendo.track('lti_tool_installed', {
+            toolId: result.data.id,
+            toolName: result.data.name || get().state.overlayStore.getState().state.naming.nickname,
+            registrationType: 'manual',
+            deploymentId: result.data.developer_key_id?.toString() || '',
+            placements,
+            accountId: accountId.toString(),
+            installerRole: window.ENV?.current_user_roles?.[0] || 'unknown',
+          })
+        }
+
         onSuccessfulInstallation(result.data.id)
       } else {
         set(state => ({
@@ -218,6 +233,21 @@ export const createLti1p3RegistrationWizardState = ({
       })
 
       if (isSuccessful(result)) {
+        // Track LTI tool configuration changes
+        if (window.pendo && typeof window.pendo.track === 'function') {
+          const placements = config.placements?.map(p => p.placement).join(',') || ''
+          const privacyLevel = config.privacy_level || 'unknown'
+
+          window.pendo.track('lti_tool_configured', {
+            toolId: registrationId,
+            toolName: result.data.name || get().state.overlayStore.getState().state.naming.nickname,
+            configurationChanges: ['settings_updated'],
+            placements,
+            privacyLevel,
+            accountId: accountId.toString(),
+          })
+        }
+
         onSuccessfulUpdate(registrationId)
       } else {
         set(state => ({

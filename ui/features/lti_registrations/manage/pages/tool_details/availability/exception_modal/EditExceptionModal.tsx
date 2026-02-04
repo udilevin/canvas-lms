@@ -73,6 +73,17 @@ export const EditExceptionModal = ({
           ),
         )()
       } else {
+        // Track LTI tool availability change
+        if (window.pendo && typeof window.pendo.track === 'function') {
+          window.pendo.track('lti_availability_changed', {
+            toolId: control.registration_id,
+            availabilityStatus: available ? 'available' : 'unavailable',
+            courseIds: control.course_id ? [control.course_id.toString()] : [],
+            sectionIds: [],
+            accountId: control.account_id?.toString() || '',
+          })
+        }
+
         onClose()
         showFlashSuccess(I18n.t('Exception availability updated successfully.'))()
       }

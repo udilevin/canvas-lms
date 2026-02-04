@@ -119,7 +119,24 @@ async function updateNonCheckpointedSubmissionGrade({
     path: `/courses/${courseId}/gradebook/update_submission`,
     body,
   })
-  return transform(data)
+
+  const result = transform(data)
+
+  // Track submission graded event
+  if (window.pendo && typeof window.pendo.track === 'function' && result.submission) {
+    window.pendo.track('submission_graded', {
+      assignmentId,
+      submissionId: result.submission._id || '',
+      studentId: userId,
+      gradeValue: result.submission.grade || '',
+      rubricUsed: false, // Would need additional context to determine
+      commentsAdded: false, // Would need additional context to determine
+      courseId,
+      graderRole: window.ENV?.current_user_roles?.[0] || 'unknown',
+    })
+  }
+
+  return result
 }
 
 /** *********************************************************** */

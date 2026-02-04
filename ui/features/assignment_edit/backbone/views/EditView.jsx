@@ -2335,6 +2335,36 @@ EditView.prototype._validateAllowedAttempts = function (data, errors) {
 }
 
 EditView.prototype.redirectAfterSave = function () {
+  // Track assignment creation or edit
+  if (window.pendo && typeof window.pendo.track === 'function') {
+    const isNew = this.model.isNew() || !this.model.get('id')
+    const assignment = this.model.toJSON()
+    const submissionTypes = Array.isArray(assignment.submission_types)
+      ? assignment.submission_types.join(',')
+      : assignment.submission_types || 'none'
+
+    const eventName = isNew ? 'assignment_created' : 'assignment_edited'
+    const eventData = {
+      assignmentId: assignment.id || '',
+      assignmentType: assignment.submission_type || 'online',
+      gradeType: assignment.grading_type || 'points',
+      hasRubric: !!assignment.rubric,
+      hasDueDate: !!assignment.due_at,
+      assignmentGroupId: assignment.assignment_group_id || '',
+      isGraded: assignment.grading_type !== 'not_graded',
+      submissionTypes,
+      courseId: ENV.COURSE_ID || '',
+      userRole: window.ENV?.current_user_roles?.[0] || 'unknown',
+    }
+
+    if (!isNew) {
+      // For edits, we don't have easy access to changed fields, so we just note it was edited
+      eventData.changedFields = ['settings_updated']
+    }
+
+    window.pendo.track(eventName, eventData)
+  }
+
   return (window.location = this.locationAfterSave(deparam()))
 }
 

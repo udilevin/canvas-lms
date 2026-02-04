@@ -700,6 +700,23 @@ export const mkUseDynamicRegistrationWizardState = (service: DynamicRegistration
                 })
                 .then(result => {
                   if (isSuccessful(result)) {
+                    // Track LTI tool installation
+                    if (window.pendo && typeof window.pendo.track === 'function') {
+                      const placements = state.registration.configuration.placements
+                        ?.map(p => p.placement)
+                        .join(',') || ''
+
+                      window.pendo.track('lti_tool_installed', {
+                        toolId: state.registration.id,
+                        toolName: state.registration.name || adminNickname,
+                        registrationType: 'dynamic',
+                        deploymentId: state.registration.developer_key_id?.toString() || '',
+                        placements,
+                        accountId: accountId.toString(),
+                        installerRole: window.ENV?.current_user_roles?.[0] || 'unknown',
+                      })
+                    }
+
                     onSuccessfulRegistration?.(state.registration.id)
                   } else {
                     set(stateFor(errorState(formatApiResultError(result))))

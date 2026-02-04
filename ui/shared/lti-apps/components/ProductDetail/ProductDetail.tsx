@@ -84,11 +84,14 @@ const ProductDetail = (props: ProductDetailProps) => {
 
   useEffect(() => {
     if (window.pendo && typeof window.pendo.track === 'function' && product?.id && product?.name) {
-      window.pendo.track('Product', {
+      // Track when a user views an LTI product detail page
+      window.pendo.track('lti_product_viewed', {
         productId: product.id,
         productName: product.name,
         source: 'canvas-apps',
         placement: 'standard',
+        companyId: product.company?.id?.toString() || '',
+        companyName: product.company?.name || '',
       })
     }
   }, [product?.id, product?.name])
