@@ -31,6 +31,7 @@ import {initSentry} from './initializers/initSentry'
 import {up as renderRailsFlashNotifications} from './initializers/renderRailsFlashNotifications'
 import {up as installNodeDecorations} from './initializers/installNodeDecorations'
 import {up as activateCourseMenuToggler} from '@canvas/common/activateCourseMenuToggler'
+import {up as initPendo} from './initializers/initPendo'
 
 // Import is required, workaround for ARC-8398
 // eslint-disable-next-line import/no-nodejs-modules
@@ -57,6 +58,9 @@ let runOnceAfterLocaleFiles = () => {
   configureDateTime()
   renderRailsFlashNotifications()
   activateCourseMenuToggler()
+  initPendo().catch(e => {
+    console.error('Failed to initialize Pendo', e)
+  })
   import('@canvas/enhanced-user-content')
     .then(({enhanceTheEntireUniverse}) => enhanceTheEntireUniverse())
     .catch(e => {

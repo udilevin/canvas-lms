@@ -104,6 +104,14 @@ declare global {
     adaEmbed?: AdaEmbed
     AdaEmbed?: AdaEmbedConstructor
     adaSettings?: import('./shared/help-dialog/react/adaTypes').AdaSettings
+    pendo?: {
+      initialize: (options: {visitor?: any; account?: any}) => void
+      identify: (options: {visitor?: any; account?: any}) => void
+      track: (eventName: string, metadata?: Record<string, any>) => void
+      updateOptions: (options: {visitor?: any; account?: any}) => void
+      pageLoad: () => void
+      _q?: any[]
+    }
   }
 
   /**
